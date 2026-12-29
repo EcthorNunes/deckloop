@@ -4,6 +4,7 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
+from deckloop.adapters.ssh import SSHAdapter
 from deckloop.core.config import (
     DEFAULT_CONFIG_FILENAME,
     BuildConfig,
@@ -11,6 +12,7 @@ from deckloop.core.config import (
     DeckloopConfig,
     ReloadConfig,
     detect_project_defaults,
+    load_config,
     write_default_config,
 )
 
@@ -74,9 +76,42 @@ def init(
     console.print(f"\n[bold green]Created configuration:[/bold green] {created_path}")
 
 @app.command()
-def doctor() -> None:
+def doctor(
+    config_path: Annotated[
+        Path,
+        typer.Option("--config", "-c", help="Path to deckloop.config.json."),
+    ] = Path(DEFAULT_CONFIG_FILENAME),
+) -> None:
     """Check SSH connectivity and Steam Deck environment."""
-    console.print("[bold cyan]DeckLoop[/bold cyan] is ready!")
+    try:
+        cfg = load_config(config_path)
+    except (FileNotFoundError, ValueError) as exc:
+        console.print(f"[bold red]Config error:[/bold red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+    with SSHAdapter(cfg.deck) as ssh:
+        console.print(f"[bold cyan]Running diagnostics against {ssh.target}...[/bold cyan]\n")
+
+        checks = [
+            ("SSH connection", ssh.check_connection()),
+            ("Decky Loader service (plugin_loader)", ssh.check_decky_service()),
+            (f"Plugins dir ({cfg.deck.remote_plugins_dir})", ssh.check_plugins_dir()),
+        ]
+
+    all_ok = True
+    for label, result in checks:
+        if result.ok:
+            detail = f" ({result.stdout})" if result.stdout else ""
+            console.print(f"  [bold green]✔[/bold green] {label}{detail}")
+        else:
+            all_ok = False
+            reason = result.stderr or result.stdout or f"exit code {result.returncode}"
+            console.print(f"  [bold red]✖[/bold red] {label} — [dim]{reason}[/dim]")
+
+    if not all_ok:
+        raise typer.Exit(code=1)
+
+    console.print("\n[bold green]All checks passed! Ready to deploy.[/bold green]")
 
 
 if __name__ == "__main__":

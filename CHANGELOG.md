@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Configuration loader (`core/config.py`) with dataclass validation for `deckloop.config.json`.
 - Interactive `deckloop init` command with automatic project detection from `plugin.json` / `package.json` and `--yes` / `--force` flags.
 
+### Changed
+- Replaced `ssh`/`scp` subprocess wrapper in `adapters/ssh.py` with a persistent Paramiko SSH/SFTP adapter (`paramiko>=3.4.0`), supporting key-based authentication with automatic one-time password prompt fallback.
+
+### Fixed
+- Fixed missing `load_config` import in `cli/main.py` for the `deckloop doctor` command.
+- Triggered password prompt in `SSHAdapter` when Paramiko raises `No authentication methods available` (e.g., when no local SSH keys are present).
+
 ## [0.1.0]
 
 ### Added

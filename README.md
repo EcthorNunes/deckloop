@@ -79,7 +79,7 @@ deckloop doctor
 
 - [x] Project bootstrap and modular CLI structure (`Typer` + `Rich`)
 - [x] Configuration loader and `deckloop init` (`deckloop.config.json`)
-- [ ] SSH/SCP transport adapter and real connectivity checks in `deckloop doctor`
+- [x] SSH/SCP transport adapter and real connectivity checks in `deckloop doctor`
 - [ ] Atomic plugin installation and reload strategies (`decky`, `gamescope`, `steam`)
 - [ ] Local file watcher with debounce (`deckloop watch`)
 - [ ] Live `journalctl` log streaming (`deckloop logs`)
