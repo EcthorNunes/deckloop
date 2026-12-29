@@ -78,7 +78,7 @@ deckloop doctor
 ## Roadmap
 
 - [x] Project bootstrap and modular CLI structure (`Typer` + `Rich`)
-- [ ] Configuration loader and `deckloop init` (`deckloop.config.json`)
+- [x] Configuration loader and `deckloop init` (`deckloop.config.json`)
 - [ ] SSH/SCP transport adapter and real connectivity checks in `deckloop doctor`
 - [ ] Atomic plugin installation and reload strategies (`decky`, `gamescope`, `steam`)
 - [ ] Local file watcher with debounce (`deckloop watch`)
