@@ -4,6 +4,7 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
+from deckloop.core.pipeline import run_deploy_pipeline
 from deckloop.adapters.ssh import SSHAdapter
 from deckloop.core.config import (
     DEFAULT_CONFIG_FILENAME,
@@ -112,6 +113,41 @@ def doctor(
         raise typer.Exit(code=1)
 
     console.print("\n[bold green]All checks passed! Ready to deploy.[/bold green]")
+
+@app.command()
+def deploy(
+    config_path: Annotated[
+        Path,
+        typer.Option("--config", "-c", help="Path to deckloop.config.json."),
+    ] = Path(DEFAULT_CONFIG_FILENAME),
+    mode: Annotated[
+        str | None,
+        typer.Option("--mode", "-m", help="Override reload mode (decky|gamescope|steam|none)."),
+    ] = None,
+    skip_build: Annotated[
+        bool,
+        typer.Option("--skip-build", help="Skip local build and package/upload existing output."),
+    ] = False,
+    dry_run: Annotated[
+        bool,
+        typer.Option("--dry-run", help="Run build only and show what would be deployed."),
+    ] = False,
+) -> None:
+    """Run a single deploy cycle: build -> atomic install -> reload."""
+    try:
+        cfg = load_config(config_path)
+        if mode:
+            cfg.reload.mode = mode  # type: ignore[assignment]
+        run_deploy_pipeline(
+            cfg,
+            base_dir=config_path.resolve().parent,
+            console=console,
+            skip_build=skip_build,
+            dry_run=dry_run,
+        )
+    except Exception as exc:
+        console.print(f"\n[bold red]Deploy failed:[/bold red] {exc}")
+        raise typer.Exit(code=1) from exc
 
 
 if __name__ == "__main__":

@@ -94,11 +94,20 @@ class SSHAdapter:
         self._client = client
         return client
 
-    def run(self, remote_command: str, timeout: int = 15) -> CommandResult:
+    def run(
+        self,
+        remote_command: str,
+        timeout: int = 15,
+        stdin_data: str | None = None,
+    ) -> CommandResult:
         """Execute a command on the Steam Deck over SSH."""
         try:
             client = self._connect(timeout=min(timeout, 10))
-            _, stdout_ch, stderr_ch = client.exec_command(remote_command, timeout=timeout)
+            stdin_ch, stdout_ch, stderr_ch = client.exec_command(remote_command, timeout=timeout)
+            if stdin_data is not None:
+                stdin_ch.write(stdin_data)
+                stdin_ch.flush()
+                stdin_ch.channel.shutdown_write()
             stdout = stdout_ch.read().decode("utf-8", errors="replace").strip()
             stderr = stderr_ch.read().decode("utf-8", errors="replace").strip()
             returncode = stdout_ch.channel.recv_exit_status()
@@ -108,6 +117,35 @@ class SSHAdapter:
         except (paramiko.SSHException, socket.timeout, OSError) as exc:
             self.close()
             return CommandResult(returncode=1, stdout="", stderr=str(exc))
+
+    def run_bash(
+        self,
+        script: str,
+        sudo: bool = False,
+        timeout: int = 30,
+    ) -> CommandResult:
+        """Execute a bash script remotely, optionally with sudo using the session password."""
+        escaped = script.replace("'", "'\\''")
+        bash_cmd = f"bash -lc '{escaped}'"
+        if not sudo:
+            return self.run(bash_cmd, timeout=timeout)
+
+        if self._password is not None:
+            return self.run(
+                f"sudo -S -p '' {bash_cmd}",
+                timeout=timeout,
+                stdin_data=f"{self._password}\n",
+            )
+
+        res = self.run(f"sudo -n {bash_cmd}", timeout=timeout)
+        if not res.ok and "a password is required" in res.stderr:
+            self._password = self._password_prompt(f"[sudo] password for {self.target}: ")
+            return self.run(
+                f"sudo -S -p '' {bash_cmd}",
+                timeout=timeout,
+                stdin_data=f"{self._password}\n",
+            )
+        return res
 
     def upload(self, local_path: Path, remote_path: str, recursive: bool = False) -> CommandResult:
         """Copy a local file or directory to the Steam Deck via SFTP."""

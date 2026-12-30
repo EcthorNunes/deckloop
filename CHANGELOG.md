@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Configuration loader (`core/config.py`) with dataclass validation for `deckloop.config.json`.
 - Interactive `deckloop init` command with automatic project detection from `plugin.json` / `package.json` and `--yes` / `--force` flags.
+- Local build & auto-packaging adapter (`adapters/builder.py`) supporting both pre-built `.zip` artifacts and Rollup/dist directory bundling.
+- Atomic remote plugin installer (`adapters/installer.py`) via SFTP with backup and automatic rollback on failure.
+- Reload strategies adapter (`adapters/reloader.py`) supporting `decky`, `gamescope`, `steam`, and `none` modes.
+- Deploy pipeline (`core/pipeline.py`) and `deckloop deploy` command (`--mode`, `--skip-build`, `--dry-run`).
+- `SSHAdapter.run_bash` with automatic `sudo -S` password forwarding using the active session password.
 
 ### Changed
 - Replaced `ssh`/`scp` subprocess wrapper in `adapters/ssh.py` with a persistent Paramiko SSH/SFTP adapter (`paramiko>=3.4.0`), supporting key-based authentication with automatic one-time password prompt fallback.
