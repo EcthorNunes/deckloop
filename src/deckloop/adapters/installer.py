@@ -27,7 +27,6 @@ def install_plugin_archive(
     extract_dir = f"{staging}/extracted"
     target_dir = f"{deck.remote_plugins_dir.rstrip('/')}/{plugin_name}"
     backup_dir = f"{staging}/{plugin_name}.bak"
-    sudo = "sudo -n " if use_sudo else ""
 
     mkdir_res = ssh.run(f'mkdir -p "{staging}"')
     if not mkdir_res.ok:

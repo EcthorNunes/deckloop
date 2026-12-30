@@ -4,7 +4,6 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from deckloop.core.pipeline import run_deploy_pipeline
 from deckloop.adapters.ssh import SSHAdapter
 from deckloop.core.config import (
     DEFAULT_CONFIG_FILENAME,
@@ -16,6 +15,7 @@ from deckloop.core.config import (
     load_config,
     write_default_config,
 )
+from deckloop.core.pipeline import run_deploy_pipeline
 
 app = typer.Typer(
     name="deckloop",

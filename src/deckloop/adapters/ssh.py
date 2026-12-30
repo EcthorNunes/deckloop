@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import getpass
 import posixpath
-import socket
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -114,7 +113,7 @@ class SSHAdapter:
             return CommandResult(returncode=returncode, stdout=stdout, stderr=stderr)
         except paramiko.AuthenticationException as exc:
             return CommandResult(returncode=1, stdout="", stderr=f"Authentication failed: {exc}")
-        except (paramiko.SSHException, socket.timeout, OSError) as exc:
+        except (TimeoutError, paramiko.SSHException, OSError) as exc:
             self.close()
             return CommandResult(returncode=1, stdout="", stderr=str(exc))
 
@@ -169,7 +168,7 @@ class SSHAdapter:
             return CommandResult(returncode=0, stdout="", stderr="")
         except paramiko.AuthenticationException as exc:
             return CommandResult(returncode=1, stdout="", stderr=f"Authentication failed: {exc}")
-        except (paramiko.SSHException, socket.timeout, OSError) as exc:
+        except (TimeoutError, paramiko.SSHException, OSError) as exc:
             self.close()
             return CommandResult(returncode=1, stdout="", stderr=str(exc))
 

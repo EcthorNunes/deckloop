@@ -28,11 +28,13 @@ DeckLoop automates the repetitive build, transfer, atomic installation, and serv
 
 | Command | Description | Status |
 | :--- | :--- | :--- |
-| `deckloop doctor` | Validates SSH connectivity and Steam Deck environment | Implemented (stub) |
-| `deckloop init` | Generates a default `deckloop.config.json` | Planned |
-| `deckloop deploy` | Runs a single build → sync → install → reload cycle | Planned |
+| `deckloop doctor` | Validates SSH connectivity and Steam Deck environment | Implemented |
+| `deckloop init` | Generates a default `deckloop.config.json` | Implemented |
+| `deckloop deploy` | Runs a single build → sync → install → reload cycle | Implemented |
 | `deckloop watch` | Watches local files and hot-reloads on change | Planned |
 | `deckloop logs` | Streams real-time `plugin_loader.service` logs via SSH | Planned |
+
+See [docs/commands.md](docs/commands.md) for full command reference, options, and examples.
 
 ## Architecture
 
